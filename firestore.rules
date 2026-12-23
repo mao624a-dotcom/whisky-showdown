@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isHost() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isHost());
+      allow write: if false;
+    }
+
+    match /players/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isHost());
+      // Los perfiles/vidas/puntos/inventario solo los administra el anfitrión.
+      allow write: if isHost();
+    }
+
+    match /game/{gameId} {
+      allow read: if signedIn();
+      allow write: if isHost();
+
+      match /votes/{uid} {
+        // Cada jugador envía y consulta únicamente su propio voto.
+        // El anfitrión puede leer todos para revelar resultados.
+        allow read: if signedIn() && (request.auth.uid == uid || isHost());
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['questionId', 'choiceUid', 'submittedAt'])
+          && request.resource.data.keys().hasAll(['questionId', 'choiceUid', 'submittedAt']);
+        allow delete: if isHost();
+      }
+
+      match /answers/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || isHost());
+        allow create, update: if signedIn() && request.auth.uid == uid;
+        allow delete: if isHost();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
