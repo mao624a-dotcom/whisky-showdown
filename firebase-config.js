@@ -1,11 +1,9 @@
-// Configuración pública de Firebase para la aplicación web.
-// Sustituye los valores por los de Firebase Console → Project settings → Your apps.
-// No pegues aquí contraseñas ni claves privadas.
+// Configuración pública de Firebase para WHISKY SHOWDOWN.
 window.WHISKY_FIREBASE_CONFIG = {
-  apiKey: "PEGA_AQUI_API_KEY",
+  apiKey: "AIzaSyBcyAVzl-4SNoKXxmiaXk8_tZ38ivLxd30",
   authDomain: "whisky-showdown.firebaseapp.com",
   projectId: "whisky-showdown",
   storageBucket: "whisky-showdown.firebasestorage.app",
-  messagingSenderId: "PEGA_AQUI_SENDER_ID",
-  appId: "PEGA_AQUI_APP_ID"
+  messagingSenderId: "795881731651",
+  appId: "1:795881731651:web:e9b8a258a448c7d58e86f6"
 };
